@@ -19,18 +19,19 @@ public sealed class FacebookOpenApiClientUtil : IFacebookOpenApiClientUtil
 
     public FacebookOpenApiClientUtil(IFacebookOpenApiHttpClient httpClientUtil, IConfiguration configuration)
     {
-        _client = new AsyncSingleton<FacebookOpenApiClient>(async token =>
+        _client = new AsyncSingleton<FacebookOpenApiClient>((httpClientUtil, configuration), static async (state, token) =>
         {
-            HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
+            var (clientProvider, config) = ((IFacebookOpenApiHttpClient, IConfiguration))state;
+            HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
-            var apiKey = configuration.GetStringStrict("Facebook:AccessToken");
-            string authHeaderName = configuration["Facebook:AuthHeaderName"] ?? "Authorization";
-            string authHeaderValueTemplate = configuration["Facebook:AuthHeaderValueTemplate"] ?? "Bearer {token}";
+            var apiKey = config.GetStringStrict("Facebook:AccessToken");
+            string authHeaderName = config["Facebook:AuthHeaderName"] ?? "Authorization";
+            string authHeaderValueTemplate = config["Facebook:AuthHeaderValueTemplate"] ?? "Bearer {token}";
             string authHeaderValue = authHeaderValueTemplate.Replace("{token}", apiKey, StringComparison.Ordinal);
 
             var requestAdapter = new HttpClientRequestAdapter(new GenericAuthenticationProvider(headerName: authHeaderName, headerValue: authHeaderValue),
                 httpClient: httpClient);
-            string? baseUrl = configuration["Facebook:ClientBaseUrl"];
+            string? baseUrl = config["Facebook:ClientBaseUrl"];
             if (!string.IsNullOrWhiteSpace(baseUrl)) requestAdapter.BaseUrl = baseUrl;
 
             return new FacebookOpenApiClient(requestAdapter);
