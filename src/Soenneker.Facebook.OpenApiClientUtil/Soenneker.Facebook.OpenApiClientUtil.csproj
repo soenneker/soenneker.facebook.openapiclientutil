@@ -51,6 +51,6 @@
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="Soenneker.Facebook.HttpClients" Version="11.0.117" />
-        <PackageReference Include="Soenneker.Facebook.OpenApiClient" Version="11.0.124" />
+        <PackageReference Include="Soenneker.Facebook.OpenApiClient" Version="11.0.125" />
     </ItemGroup>
 </Project>
